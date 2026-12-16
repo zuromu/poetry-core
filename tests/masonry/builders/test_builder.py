@@ -401,3 +401,23 @@ def test_builder_apply_local_version_label(
     )
 
     assert builder._poetry.package.version.text == expected_version
+
+
+def test_get_metadata_content_multiple_authors_and_maintainers() -> None:
+    poetry = Factory().create_poetry(Path(__file__).parent / "fixtures" / "complete")
+    poetry.package.authors = [
+        "Alice Example <alice@example.com>",
+        "Bob Example <bob@example.com>",
+    ]
+    poetry.package.maintainers = [
+        "Carol Example <carol@example.com>",
+        "Dave Example",
+    ]
+
+    metadata = Builder(poetry).get_metadata_content()
+
+    parsed = Parser().parsestr(metadata)
+    assert parsed["Author"] == "Alice Example, Bob Example"
+    assert parsed["Author-email"] == "alice@example.com, bob@example.com"
+    assert parsed["Maintainer"] == "Carol Example, Dave Example"
+    assert parsed["Maintainer-email"] == "carol@example.com"
